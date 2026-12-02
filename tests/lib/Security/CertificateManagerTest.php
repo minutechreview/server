@@ -86,6 +86,19 @@ class CertificateManagerTest extends \Test\TestCase {
 		$this->assertEquals($expected, $actual);
 	}
 
+	public function testHasCertificates(): void {
+		$this->assertFalse($this->invokePrivate($this->certificateManager, 'hasCertificates'));
+
+		$this->certificateManager->addCertificate(
+			file_get_contents(__DIR__ . '/../../data/certificates/goodCertificate.crt'),
+			'GoodCertificate',
+		);
+		$this->assertTrue($this->invokePrivate($this->certificateManager, 'hasCertificates'));
+
+		$this->certificateManager->removeCertificate('GoodCertificate');
+		$this->assertFalse($this->invokePrivate($this->certificateManager, 'hasCertificates'));
+	}
+
 	public function testListCertificates(): void {
 		// Test empty certificate bundle
 		$this->assertSame([], $this->certificateManager->listCertificates());

@@ -82,13 +82,15 @@ class CertificateManager implements ICertificateManager {
 		if (!is_resource($handle)) {
 			return false;
 		}
+		$hasCertificates = false;
 		while (false !== ($file = readdir($handle))) {
 			if ($file !== '.' && $file !== '..') {
-				return true;
+				$hasCertificates = true;
+				break;
 			}
 		}
 		closedir($handle);
-		return false;
+		return $hasCertificates;
 	}
 
 	/**
