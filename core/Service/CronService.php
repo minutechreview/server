@@ -144,20 +144,7 @@ class CronService {
 		if ($jobClasses === null && $startHour <= 23) {
 			$date = new \DateTime('now', new \DateTimeZone('UTC'));
 			$currentHour = (int)$date->format('G');
-			$endHour = $startHour + 4;
-
-			if ($startHour <= 20) {
-				// Start time: 01:00
-				// End time: 05:00
-				// Only run sensitive tasks when it's before the start or after the end
-				$onlyTimeSensitive = $currentHour < $startHour || $currentHour > $endHour;
-			} else {
-				// Start time: 23:00
-				// End time: 03:00
-				$endHour -= 24; // Correct the end time from 27:00 to 03:00
-				// Only run sensitive tasks when it's after the end and before the start
-				$onlyTimeSensitive = $currentHour > $endHour && $currentHour < $startHour;
-			}
+			$onlyTimeSensitive = $this->isOnlyTimeSensitiveForHour($startHour, $currentHour);
 		}
 
 		// Try to log and unlock job in case of failure (eg. Allowed memory size exhausted)
@@ -294,5 +281,25 @@ class CronService {
 		if ($this->verboseCallback !== null) {
 			call_user_func($this->verboseCallback, $message);
 		}
+	}
+
+	/**
+	 * Whether non time-sensitive background jobs should be skipped for the given UTC hour.
+	 */
+	private function isOnlyTimeSensitiveForHour(int $startHour, int $currentHour): bool {
+		$endHour = $startHour + 4;
+
+		if ($startHour <= 20) {
+			// Start time: 01:00
+			// End time: 05:00
+			// Only run sensitive tasks when it's before the start or after the end
+			return $currentHour < $startHour || $currentHour >= $endHour;
+		}
+
+		// Start time: 23:00
+		// End time: 03:00
+		$endHour -= 24; // Correct the end time from 27:00 to 03:00
+		// Only run sensitive tasks when it's after the end and before the start
+		return $currentHour >= $endHour && $currentHour < $startHour;
 	}
 }
